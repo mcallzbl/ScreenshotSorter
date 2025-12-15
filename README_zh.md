@@ -1,70 +1,26 @@
-# Android 快速启动模板
+# ScreenshotSorter — 安卓截图整理器
 
 [English](README.md) | 中文
 
-这是一个集成了常用配置和依赖的 Android 项目模板，帮助您快速开始新项目的开发。
+说明：本项目的“截图整理”功能由 AI 完成实现，并经过人工审阅。
 
-## ✨ 特性
+## 概述
+将所选目录中的截图（.png/.jpg）按“修改时间 mtime”归档到 `YYYY/MM/DD/` 三级子目录。记忆目录选择（DataStore）、显示进度、支持取消，并可在下次继续（跳过已移动文件）。
 
-### 🛠 开发工具
-- ✓ KSP (Kotlin Symbol Processing) 注解处理器
-- ✓ Hilt 依赖注入框架
-- ✓ BuildConfig 已启用
-- ✓ compileSdk 36 支持最新特性
+## 快速开始
+1. 构建：`./gradlew assembleDebug`（或在 Android Studio 运行）。
+2. 授权：首次启动授予“管理所有文件”(Android 11+) 权限。
+3. 选目录：通过系统目录选择器（SAF）选择截图目录，选择会被记忆，随时可切换。
+4. 整理：点击“开始整理”。可随时取消；下次运行会跳过已移动文件。
 
-### 📱 UI 相关
-- ✓ Jetpack Compose Material3 UI
-- ✓ Material Icons Extended 图标库
-- ✓ 高刷新率支持
+## 行为与性能
+- 范围：仅处理所选根目录下 `.png`/`.jpg` 文件，其它文件不动。
+- 规则：目标路径例如 `…/Screenshots/2025/12/15/IMG_1234.jpg`。
+- 速度：在本地可直访存储且已授予全量访问时，优先使用 File API 的原子移动（接近重命名速度）；否则回退到 DocumentsContract 移动或 copy+delete（取决于提供方能力）。
 
-### 🔧 基础设施
-- ✓ BaseActivity 封装
-- ✓ Timber 日志工具（已在 App 类中初始化）
-- ✓ 网络权限预配置
-
-### 💾 数据处理
-- ✓ Retrofit 网络请求
-- ✓ Room 数据库
-- ✓ Gson JSON解析
-- ✓ DataStore 轻量级存储
-
-### 🔍 调试友好
-- ✓ Debug 版本使用独立包名，可与正式版共存
-- ✓ Timber 日志工具助力调试
-- ✓ 完整的 Kotlin 协程支持
-
-## 🚀 开始使用
-
-1. Star此项目
-2. 点击右上角Use this template
-3. 按照指引构建你的仓库
-4. 等待几秒钟，包名和项目会自动切换好
-5. 克隆到本地
-6. 开始开发您的功能
-
-## 📦 已集成依赖
-
-- **UI**: Jetpack Compose, Material3
-- **网络**: Retrofit
-- **存储**: Room, DataStore
-- **工具**: Timber, Gson
-- **架构**: Hilt, KSP
-- **异步**: Kotlin Coroutines & Flow
-
-## 🔨 项目结构
-
-```
-app/
-├─ src/
-│  ├─ main/
-│  │  ├─ java/
-│  │  │  └─ com.your.package/
-│  │  │     ├─ base/           # 基础类
-│  │  │     ├─ data/           # 数据层
-│  │  │     ├─ di/             # 依赖注入
-│  │  │     ├─ ui/             # UI 组件
-│  │  └─ res/                  # 资源文件
-```
+## 限制
+- 部分文档提供方不保留/不暴露修改时间，可能退化为使用当前时间分桶。
+- 跨卷/跨提供方移动速度取决于对方实现，可能较慢。
 
 ## 📝 注意事项
 
@@ -72,6 +28,11 @@ app/
 - 已配置网络权限
 - 程序结构很简单，主要用于自用
 
-## 🤝 贡献
+## 开发
+- 模块：`app/`
+- 构建：`./gradlew assembleDebug`
+- 单元测试：`./gradlew testDebugUnitTest`
+- UI/仪器化测试：`./gradlew connectedAndroidTest`
 
-欢迎提交 Issue 和 Pull Request 来完善这个模板！
+## AI 署名
+本仓库的截图整理功能与文档由 AI 创建，并由维护者人工审阅。

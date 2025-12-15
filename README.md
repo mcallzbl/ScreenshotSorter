@@ -1,77 +1,50 @@
-# Android Quick Start Template
+## 📸 Screenshot Sorter
 
 [English](README.md) | [中文](README_zh.md)
 
-This is an Android project template with commonly used configurations and dependencies integrated, helping you quickly start new project development.
 
-## ✨ Features
+This app can organize screenshots (.png/.jpg) in a chosen directory into year/month/day folders by last-modified time.
 
-### 🛠 Development Tools
-- ✓ KSP (Kotlin Symbol Processing)
-- ✓ Hilt Dependency Injection
-- ✓ BuildConfig Enabled
-- ✓ compileSdk 36 Support
+How it works
+- Permission: On first run, the app requests “Manage All Files” (Android 11+). Without it, sorting will be disabled.
+- Choose directory: Use the system picker (SAF) to select the screenshots folder. The choice is stored with DataStore and can be changed anytime.
+- Scope: Only .png/.jpg in the chosen root are processed; other files are ignored.
+- Rule: Files are moved to `YYYY/MM/DD/` (e.g., `…/Screenshots/2025/12/15/IMG_1234.jpg`). Sorting uses modification time.
+- Atomicity & resume: Moves use the system DocumentsContract move API within the chosen tree. If canceled, progress can be resumed later; already-moved files are skipped.
+- Progress & cancel: A progress bar shows status. You can cancel at any time.
 
-### 📱 UI Related
-- ✓ Jetpack Compose Material3 UI
-- ✓ Material Icons Extended
-- ✓ High Refresh Rate Support
+Limitations
+- Some document providers may not preserve or expose modification time; in those cases, current time may be used.
+- Cross-volume behavior depends on the provider; large moves may take time.
+# ScreenshotSorter — Android Screenshot Organizer
 
-### 🔧 Infrastructure
-- ✓ BaseActivity Encapsulation
-- ✓ Timber Logging (Initialized in App class)
-- ✓ Network Permission Preconfigured
+[English](README.md) | [中文](README_zh.md)
 
-### 💾 Data Processing
-- ✓ Retrofit for Networking
-- ✓ Room Database
-- ✓ Gson JSON Parsing
-- ✓ DataStore for Lightweight Storage
+Note: This project’s Screenshot Sorter feature was implemented by AI and reviewed by a human.
 
-### 🔍 Debug Friendly
-- ✓ Debug version with separate package name
-- ✓ Timber logging support
-- ✓ Full Kotlin Coroutines support
+## Overview
+Organize screenshots (.png/.jpg) in a chosen folder into `YYYY/MM/DD/` subfolders based on last‑modified time. Remembers the chosen directory with DataStore, shows progress, supports cancel, and can resume later.
 
-## 🚀 Getting Started
+## Quick Start
+1. Build: `./gradlew assembleDebug` (or run from Android Studio).
+2. Grant permission: On first launch, grant “Manage All Files” (Android 11+).
+3. Choose folder: Use the system picker (SAF) to select your screenshots directory. The choice is saved and can be changed anytime.
+4. Sort: Tap “Start”. You can cancel and rerun; already‑moved files are skipped.
 
-1. Star this project
-2. Click "Use this template" in the top right
-3. Follow the guide to create your repository
-4. Wait a few seconds for automatic package name and project setup
-5. Clone to local
-6. Start developing your features
+## Behavior & Performance
+- Scope: Only `.png`/`.jpg` in the selected root are touched; other files are ignored.
+- Rule: Destination is `YYYY/MM/DD/` (e.g., `…/Screenshots/2025/12/15/IMG_1234.jpg`). Uses file modification time (mtime).
+- Speed: Uses fast atomic moves when possible (direct File API with all‑files access on local storage). Falls back to DocumentsContract move or copy+delete for providers that don’t support atomic moves.
 
-## 📦 Integrated Dependencies
+## Limitations
+- Some storage providers don’t preserve or expose mtime; current time may be used in those cases.
+- Cross‑volume/provider moves may be slower and depend on provider support.
 
-- **UI**: Jetpack Compose, Material3
-- **Network**: Retrofit
-- **Storage**: Room, DataStore
-- **Tools**: Timber, Gson
-- **Architecture**: Hilt, KSP
-- **Async**: Kotlin Coroutines & Flow
+## Development
+- App module: `app/`
+- Build: `./gradlew assembleDebug`
+- Unit tests: `./gradlew testDebugUnitTest`
+- UI/Instrumented tests: `./gradlew connectedAndroidTest`
 
-## 🔨 Project Structure
-
-```
-app/
-├─ src/
-│  ├─ main/
-│  │  ├─ java/
-│  │  │  └─ com.your.package/
-│  │  │     ├─ base/           # Base classes
-│  │  │     ├─ data/           # Data layer
-│  │  │     ├─ di/             # Dependency injection
-│  │  │     ├─ ui/             # UI components
-│  │  └─ res/                  # Resources
-```
-
-## 📝 Notes
-
-- Debug version has `.debug` package name suffix
-- Network permissions preconfigured
-- The project structure is simple and mainly for personal use
-
-## 🤝 Contributing
-
-Issues and Pull Requests are welcome to improve this template! 
+## AI Attribution
+This repository’s screenshot sorting feature and documentation were created by AI and then reviewed by a human maintainer.

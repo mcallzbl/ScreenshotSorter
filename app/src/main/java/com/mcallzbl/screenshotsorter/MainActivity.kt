@@ -6,6 +6,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -20,11 +22,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.mcallzbl.screenshotsorter.base.BaseActivity
+import com.mcallzbl.screenshotsorter.data.SettingsRepository
+import com.mcallzbl.screenshotsorter.organizer.OrganizerViewModel
+import com.mcallzbl.screenshotsorter.utils.StoragePerms
+import com.mcallzbl.screenshotsorter.utils.UriPaths
 import com.mcallzbl.screenshotsorter.ui.theme.AndroidstarterTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import java.time.LocalTime
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
+import android.net.Uri
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
 
 @AndroidEntryPoint
 class MainActivity : BaseActivity() {
@@ -32,114 +45,69 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AndroidstarterTheme {
-                AppScreen()
-            }
+            AndroidstarterTheme { OrganizerApp() }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppScreen(){
+fun OrganizerApp(viewModel: OrganizerViewModel = hiltViewModel()) {
+    val context =  LocalContext.current;
+    val ui by viewModel.uiState.collectAsState()
+    val pickDir = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        if (uri != null) {
+            UriPaths.takePersistablePermission(context.contentResolver, uri)
+            viewModel.updateSelectedDir(uri)
+        }
+    }
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
-    ) { innerPadding ->
-        WelcomeScreen(
+        topBar = { CenterAlignedTopAppBar(title = { Text("截图整理器") }) },
+        modifier = Modifier.fillMaxSize()
+    ) { padding ->
+        Column(
             modifier = Modifier
-                .padding(innerPadding)
-                .fillMaxSize()
-        )
-    }
-}
-
-@Composable
-fun WelcomeScreen(modifier: Modifier = Modifier) {
-    var isVisible by remember { mutableStateOf(false) }
-    val greeting = getGreetingByTime()
-    val scrollState = rememberScrollState()
-    
-    LaunchedEffect(Unit) {
-        delay(300)
-        isVisible = true
-    }
-
-    Column(
-        modifier = modifier
-            .padding(16.dp)
-            .verticalScroll(scrollState),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp)
-    ) {
-        AnimatedVisibility(
-            visible = isVisible,
-            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 })
+                .padding(padding)
+                .padding(16.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = android.R.drawable.ic_menu_compass),
-                    contentDescription = null,
-                    modifier = Modifier.size(120.dp)
-                )
+            // Permissions
+            if (!ui.hasAllFilesAccess) {
+                Text("需要“管理所有文件”权限以访问选定目录。")
+                Button(onClick = { StoragePerms.openAllFilesAccessSettings(context) }) {
+                    Text("去授权")
+                }
+            }
 
-                Text(
-                    text = greeting,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
+            // Directory selection
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = { pickDir.launch(null) }) { Text("选择截图目录") }
+                Spacer(Modifier.width(8.dp))
+                Text(ui.selectedDirPath ?: "未选择", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
 
-                Text(
-                    text = "Android 快速启动模板",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.secondary,
-                    textAlign = TextAlign.Center
-                )
+            // Actions
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { viewModel.startOrganizing() }, enabled = ui.selectedDirUri != null && ui.hasAllFilesAccess && !ui.isRunning) {
+                    Text("开始整理")
+                }
+                OutlinedButton(onClick = { viewModel.cancel() }, enabled = ui.isRunning) { Text("取消") }
+            }
 
-                FeatureSection(
-                    title = "🛠 开发工具",
-                    features = listOf(
-                        "KSP 注解处理器",
-                        "Hilt 依赖注入",
-                        "BuildConfig 支持",
-                    )
-                )
+            // Progress
+            if (ui.progressTotal > 0) {
+                LinearProgressIndicator(progress = { ui.progressDone.toFloat() / ui.progressTotal.coerceAtLeast(1) })
+                Text("${ui.progressDone}/${ui.progressTotal} ${ui.progressCurrent ?: ""}")
+            }
 
-                FeatureSection(
-                    title = "📱 UI 相关",
-                    features = listOf(
-                        "Material 3 设计",
-                        "Compose UI",
-                        "高刷新率支持"
-                    )
-                )
-
-                FeatureSection(
-                    title = "💾 数据处理",
-                    features = listOf(
-                        "Retrofit 网络",
-                        "Room 数据库",
-                        "DataStore 存储",
-                        "Gson 解析"
-                    )
-                )
-
-                Text(
-                    text = "开始您的项目开发之旅吧！",
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
+            // Error
+            val err by viewModel.error.collectAsState(initial = null)
+            if (err != null) {
+                Text("错误：$err", color = MaterialTheme.colorScheme.error)
             }
         }
     }
-
 }
 
 @Composable
@@ -175,22 +143,11 @@ private fun FeatureSection(
     }
 }
 
-private fun getGreetingByTime(): String {
-    return when (LocalTime.now().hour) {
-        in 0..5 -> "🌙 程序员の夜：代码和星星一样闪亮，但你的黑眼圈更耀眼~"
-        in 6..11 -> "☀️ 早安！被子精已被打败，现在请战胜Bug大魔王！[6](@ref)"
-        in 12..13 -> "🍱 午间播报：CPU温度≈你的便当温度，该歇会儿啦！"
-        in 14..17 -> "😼 下午茶时间：如果代码能喝，现在应该是第8杯咖啡味~[1](@ref)"
-        else -> "🌃 晚安全球：'git commit '前记得保存灵魂进度哦[7](@ref)"
-    }
-}
 
 @Preview(showBackground = true)
 @Composable
 fun WelcomeScreenPreview() {
     AndroidstarterTheme {
-        WelcomeScreen(
-            modifier = Modifier.fillMaxSize()
-        )
+        Text("预览")
     }
 }
