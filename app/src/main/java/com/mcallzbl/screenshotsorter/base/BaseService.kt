@@ -1,4 +1,4 @@
-package com.mcallzbl.android_starter.base
+package com.mcallzbl.screenshotsorter.base
 
 import android.app.Service
 import android.content.Intent

@@ -1,4 +1,4 @@
-package com.mcallzbl.android_starter
+package com.mcallzbl.screenshotsorter
 
 import android.os.Bundle
 import androidx.activity.compose.setContent
@@ -20,8 +20,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mcallzbl.android_starter.base.BaseActivity
-import com.mcallzbl.android_starter.ui.theme.AndroidstarterTheme
+import com.mcallzbl.screenshotsorter.base.BaseActivity
+import com.mcallzbl.screenshotsorter.ui.theme.AndroidstarterTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import java.time.LocalTime

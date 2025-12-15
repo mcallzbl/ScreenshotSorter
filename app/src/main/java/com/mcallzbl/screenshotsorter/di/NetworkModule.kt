@@ -1,4 +1,4 @@
-package com.mcallzbl.android_starter.di
+package com.mcallzbl.screenshotsorter.di
 
 import dagger.Module
 import dagger.Provides

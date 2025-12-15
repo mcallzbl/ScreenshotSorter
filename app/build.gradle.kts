@@ -12,11 +12,11 @@ plugins {
 }
 
 android {
-    namespace = "com.mcallzbl.android_starter"
+    namespace = "com.mcallzbl.screenshotsorter"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.mcallzbl.android_starter"
+        applicationId = "com.mcallzbl.screenshotsorter"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

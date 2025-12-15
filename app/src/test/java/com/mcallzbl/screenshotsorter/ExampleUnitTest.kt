@@ -1,4 +1,4 @@
-package com.mcallzbl.android_starter
+package com.mcallzbl.screenshotsorter
 
 import org.junit.Test
 
